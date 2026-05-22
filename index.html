@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoBin — App Operacional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="assets/logo.png" type="image/x-icon">
+</head>
+<body class="theme--dark">
+
+    <!-- ===== LOGIN SCREEN ===== -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <img src="assets/logo.png" alt="EcoBin" class="login-logo">
+            <h1 class="login-title">ECO<span>BIN</span></h1>
+            <p class="login-subtitle">Operação de Campo</p>
+            <form id="login-form" class="login-form" onsubmit="return false;">
+                <input type="email" id="login-email" class="login-input" placeholder="seu.email@ecobin.com" required>
+                <input type="password" id="login-password" class="login-input" placeholder="Senha" required>
+                <p id="login-error" class="login-error" hidden></p>
+                <button type="submit" id="login-btn" class="login-btn">
+                    <span id="login-btn-text">Entrar</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== APP SHELL ===== -->
+    <div id="app-shell" class="app-shell" hidden>
+
+        <!-- NOTIFICATION -->
+        <div id="js-notification" class="notification" hidden>
+            <div class="notification__inner">
+                <i data-lucide="info" class="notification__icon"></i>
+                <p id="js-notification-text" class="notification__message"></p>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <header class="app-header" id="js-app-header">
+            <div class="app-header__inner">
+                <div class="app-header__brand">
+                    <div class="brand-logo">
+                        <i data-lucide="truck" class="brand-logo__icon"></i>
+                    </div>
+                    <div class="brand-info">
+                        <h1 class="brand-info__name">ECO<span class="brand-info__highlight">BIN</span></h1>
+                        <p id="js-header-subtitle" class="brand-info__subtitle">Carregando...</p>
+                    </div>
+                </div>
+                <button id="js-theme-toggle" class="btn-theme-toggle" aria-label="Alternar tema">
+                    <i data-lucide="sun" id="js-theme-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="app-main" id="js-main-content">
+
+            <!-- VIEW: MAP -->
+            <section id="view-map" class="app-view app-view--active">
+                <div class="map-wrapper">
+                    <svg id="js-svg-map" class="map-canvas" viewBox="0 0 100 100"></svg>
+                    <div id="js-pev-modal" class="pev-modal" hidden>
+                        <div class="pev-modal__header">
+                            <div class="pev-modal__identity">
+                                <div class="pev-modal__icon-wrap">
+                                    <i data-lucide="map-pin" class="pev-modal__icon"></i>
+                                </div>
+                                <div>
+                                    <h3 id="js-pev-modal-title" class="pev-modal__name"></h3>
+                                    <p id="js-pev-modal-location" class="pev-modal__location"></p>
+                                </div>
+                            </div>
+                            <button id="js-close-pev-modal" class="pev-modal__close" aria-label="Fechar">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                        <div class="pev-modal__level">
+                            <div class="pev-modal__level-labels">
+                                <span class="pev-modal__level-label">Nível</span>
+                                <span id="js-pev-modal-level-text" class="pev-modal__level-value">0%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="js-pev-modal-progress" class="progress-bar"></div>
+                            </div>
+                        </div>
+                        <div id="js-pev-actions" class="pev-modal__actions"></div>
+                    </div>
+                </div>
+
+                <!-- Fleet Queue -->
+                <div class="queue-card">
+                    <div class="queue-card__header">
+                        <h4 class="queue-card__title">
+                            <i data-lucide="list-ordered" class="queue-card__title-icon"></i>
+                            Fila de Espera
+                        </h4>
+                    </div>
+                    <div id="js-queue-list" class="queue-list"></div>
+                </div>
+
+                <!-- SOS Button -->
+                <button id="js-btn-sos" class="btn-sos" aria-label="Emergência SOS">
+                    <i data-lucide="alert-triangle"></i>
+                    <span>SOS — Reportar Ocorrência</span>
+                </button>
+            </section>
+
+            <!-- VIEW: HISTORY -->
+            <section id="view-history" class="app-view" hidden>
+                <div class="section-heading">
+                    <h2 class="section-heading__title">Histórico de Coletas</h2>
+                    <p class="section-heading__subtitle">Suas coletas recentes</p>
+                </div>
+                <!-- Gamification Card -->
+                <div class="gamification-card">
+                    <div class="gamification-card__header">
+                        <span class="gamification-card__emoji">🏆</span>
+                        <div>
+                            <h3 class="gamification-card__title" id="gamification-level">Nível 0</h3>
+                            <p class="gamification-card__subtitle" id="gamification-stats">0 coletas este mês</p>
+                        </div>
+                    </div>
+                    <div class="gamification-card__progress">
+                        <div class="progress-track">
+                            <div id="gamification-progress-bar" class="progress-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="js-history-list" class="history-list"></div>
+            </section>
+
+            <!-- VIEW: PROFILE -->
+            <section id="view-settings" class="app-view" hidden>
+                <div class="profile-card">
+                    <div class="profile-card__avatar-wrap">
+                        <div class="profile-card__avatar" id="profile-avatar">👤</div>
+                    </div>
+                    <div class="profile-card__identity">
+                        <h2 class="profile-card__name" id="profile-name">Carregando...</h2>
+                        <p class="profile-card__role" id="profile-role">Motorista</p>
+                    </div>
+                    <div class="profile-fields">
+                        <div class="profile-field">
+                            <i data-lucide="mail" class="profile-field__icon"></i>
+                            <div class="profile-field__content">
+                                <span class="profile-field__label">E-mail</span>
+                                <span class="profile-field__value" id="profile-email">-</span>
+                            </div>
+                        </div>
+                        <div class="profile-fields--row">
+                            <div class="profile-field profile-field--half">
+                                <i data-lucide="calendar" class="profile-field__icon"></i>
+                                <div class="profile-field__content">
+                                    <span class="profile-field__label">Idade</span>
+                                    <span class="profile-field__value" id="profile-age">-</span>
+                                </div>
+                            </div>
+                            <div class="profile-field profile-field--half">
+                                <i data-lucide="hash" class="profile-field__icon"></i>
+                                <div class="profile-field__content">
+                                    <span class="profile-field__label">ID</span>
+                                    <span class="profile-field__value profile-field__value--highlight" id="profile-id">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-field">
+                            <i data-lucide="phone" class="profile-field__icon"></i>
+                            <div class="profile-field__content">
+                                <span class="profile-field__label">Telefone</span>
+                                <span class="profile-field__value" id="profile-phone">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Section -->
+                <div class="support-section">
+                    <h3 class="support-section__heading">Suporte & Central</h3>
+                    <button id="js-btn-support" class="btn-support">
+                        <div class="btn-support__content">
+                            <div class="btn-support__icon-wrap">
+                                <i data-lucide="message-square" class="btn-support__icon"></i>
+                            </div>
+                            <div class="btn-support__text">
+                                <p class="btn-support__title">Falar com a Central</p>
+                                <p class="btn-support__subtitle">Chat em tempo real</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="btn-support__arrow"></i>
+                    </button>
+                    <div class="settings-actions">
+                        <button class="btn-settings" onclick="toggleTheme()">
+                            <i data-lucide="settings"></i> Tema
+                        </button>
+                        <button class="btn-logout" onclick="handleLogout()">
+                            <i data-lucide="log-out"></i> Sair
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: CHAT (hidden by default, opens from profile) -->
+            <section id="view-chat" class="app-view" hidden>
+                <div class="mobile-chat-container">
+                    <div class="mobile-chat-header">
+                        <button onclick="switchView('settings')" class="mobile-chat-back">
+                            <i data-lucide="arrow-left"></i>
+                        </button>
+                        <span class="mobile-chat-header__title">Central de Suporte</span>
+                    </div>
+                    <div id="mobile-chat-messages" class="mobile-chat-messages"></div>
+                    <div class="mobile-chat-input-area">
+                        <input type="text" id="mobile-chat-input" class="mobile-chat-input" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMobileChat()">
+                        <button onclick="sendMobileChat()" class="mobile-chat-send">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="app-nav" id="js-app-nav">
+            <button id="nav-map" class="nav-tab nav-tab--active" data-view="map">
+                <i data-lucide="map-pin" class="nav-tab__icon"></i>
+                <span class="nav-tab__label">Mapa</span>
+            </button>
+            <button id="nav-history" class="nav-tab" data-view="history">
+                <i data-lucide="history" class="nav-tab__icon"></i>
+                <span class="nav-tab__label">Registros</span>
+            </button>
+            <button id="nav-settings" class="nav-tab" data-view="settings">
+                <i data-lucide="user" class="nav-tab__icon"></i>
+                <span class="nav-tab__label">Perfil</span>
+            </button>
+        </nav>
+
+        <!-- SOS Modal -->
+        <!-- Route Suggestion Modal -->
+        <div id="route-suggestion-modal" class="sos-modal" hidden>
+            <div class="sos-modal__content" id="route-suggestion-content"></div>
+        </div>
+
+        <!-- Route Summary Modal -->
+        <div id="route-summary-modal" class="sos-modal" hidden>
+            <div class="sos-modal__content" style="max-width: 90%; width: 340px; border-radius: var(--radius-lg); padding: 1.25rem;">
+                <div style="text-align:center;margin-bottom:1rem">
+                    <span style="font-size:2.5rem">📋</span>
+                    <h3 style="font-size:.95rem;font-weight:900;margin:.5rem 0 .25rem;color:var(--color-text)">Resumo da Rota Otimizada</h3>
+                    <p style="font-size:.7rem;opacity:.5">Roteiro inteligente gerado pela IA</p>
+                </div>
+                <div id="route-summary-list" style="max-height: 180px; overflow-y: auto; margin-bottom: 1rem; text-align: left; padding: 0.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <!-- Lista de PEVs a serem coletados -->
+                </div>
+                <div id="route-summary-savings" style="display:flex;gap:.5rem;margin-bottom:1.2rem">
+                    <!-- Economia calculada (tempo / combustível) -->
+                </div>
+                <div style="display:flex;gap:.5rem">
+                    <button id="btn-route-summary-reject" class="sos-btn sos-btn--cancel" style="flex:1; border-radius: var(--radius-md);">Recusar</button>
+                    <button id="btn-route-summary-accept" class="btn-collect" style="flex:1;font-size:.75rem;padding:.75rem; border-radius: var(--radius-md);">Aceitar Rota</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="sos-modal" class="sos-modal" hidden>
+            <div class="sos-modal__content">
+                <h3 class="sos-modal__title">🚨 Reportar Ocorrência</h3>
+                <select id="sos-type" class="sos-select">
+                    <option value="blocked_road">Rua Bloqueada</option>
+                    <option value="bin_damage">Lixeira Danificada</option>
+                    <option value="vandalism">Vandalismo</option>
+                    <option value="sos">Emergência (SOS)</option>
+                    <option value="other">Outro</option>
+                </select>
+                <textarea id="sos-description" class="sos-textarea" placeholder="Descreva o problema..." rows="3"></textarea>
+                <div class="sos-modal__actions">
+                    <button onclick="closeSosModal()" class="sos-btn sos-btn--cancel">Cancelar</button>
+                    <button onclick="submitSos()" class="sos-btn sos-btn--submit">Enviar</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="route-engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
